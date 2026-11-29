@@ -40,7 +40,7 @@
       var m = href.match(/(prd_[a-z0-9]+)/);
       return send('buy_click', (m ? m[1] : 'boutique') + ' @' + page);
     }
-    if (/wa\.me|whatsapp\.com/.test(href) || a.hasAttribute('data-wa')) return send('wa_click', /channel/.test(href) ? 'chaine' : 'message');
+    if (/wa\.me|whatsapp\.com/.test(href) || a.hasAttribute('data-wa')) return send('wa_click', a.getAttribute('data-wa') === 'order' ? 'commande : ' + (a.getAttribute('data-wa-book') || '').slice(0, 50) : /channel/.test(href) ? 'chaine' : 'message');
     if (/facebook\.com/.test(href)) return send('social_click', 'facebook');
     if (/linkedin\.com|youtube\.com|x\.com|twitter\.com/.test(href)) return send('social_click', (href.match(/(linkedin|youtube|x|twitter)\.com/) || [])[1]);
   }, true);
