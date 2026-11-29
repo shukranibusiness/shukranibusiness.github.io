@@ -11,7 +11,7 @@
   function lang() { try { return (window.SB && SB.lang && SB.lang()) || localStorage.getItem('sb_lang') || 'fr'; } catch (e) { return 'fr'; } }
   function send(event, label) {
     try {
-      var body = JSON.stringify({ event: event, page: page, label: label || null, lang: lang(), ref: event === 'pageview' ? refer() : null });
+      var body = JSON.stringify({ event: event, page: page, label: label || null, lang: lang(), ref: SRC });
       if (navigator.sendBeacon && navigator.sendBeacon(URL_, new Blob([body], { type: 'text/plain' }))) return;
       fetch(URL_, { method: 'POST', body: body, keepalive: true, headers: { 'Content-Type': 'text/plain' } }).catch(function () {});
     } catch (e) {}
@@ -26,6 +26,14 @@
       return rh;
     } catch (e) { return null; }
   }
+  // Origine de la visite : lue dans le lien (utm_source / ref) ou le site d'origine, puis gardée le temps de la visite
+  // (sessionStorage, rien d'identifiant) pour qu'elle suive le visiteur jusqu'au téléchargement d'un livre.
+  var SRC = (function () {
+    var s = refer();
+    try { if (s) sessionStorage.setItem('sb_src', s); else s = sessionStorage.getItem('sb_src') || null; } catch (e) {}
+    return s;
+  })();
+  window.SBsource = function () { return SRC || 'direct'; };
   window.SBtrack = send;
 
   send('pageview');

@@ -311,7 +311,7 @@
     try {
       var r = await fetch(ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ book: cur.slug, name: name, email: email, phone: phone, consent: true,
-          lang: (window.SB && SB.lang) ? SB.lang() : 'fr', source: 'gratuits', website: document.getElementById('f-website').value }) });
+          lang: (window.SB && SB.lang) ? SB.lang() : 'fr', source: (window.SBsource ? SBsource() : 'direct'), website: document.getElementById('f-website').value }) });
       var j = await r.json().catch(function () { return {}; });
       if (r.status === 429) { showErr('Trop de demandes. Réessayez dans une heure.'); return; }
       if (!r.ok || !j.ok) { showErr('Une erreur est survenue. Vérifiez votre connexion et réessayez.'); return; }

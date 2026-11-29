@@ -447,9 +447,11 @@ a.l{color:#14806B;font-weight:700;text-decoration:none}
     if (d.charAt(0) === '0') return '243' + d.slice(1);
     return d;
   }
+  var SRCN = { whatsapp: 'WhatsApp', facebook: 'Facebook', 'facebook.com': 'Facebook', 'm.facebook.com': 'Facebook', 'l.facebook.com': 'Facebook', linkedin: 'LinkedIn', 'linkedin.com': 'LinkedIn', instagram: 'Instagram', reel: 'Réel', groupe: 'Groupes', ami: 'Un ami', direct: 'Direct (sans origine connue)' };
+  function srcLabel(s) { s = String(s || '').toLowerCase().trim(); if (!s || s === 'gratuits') return ''; return SRCN[s] || s; }
   function people() {
     var out = [];
-    hunt.leads.forEach(function (l) { out.push({ kind: 'lead', id: l.id, name: l.name, email: l.email, phone: l.phone, lang: l.lang || 'fr', topic: BOOKS[l.book_slug] || '', source: 'Livre gratuit', consent: l.consent !== false, status: l.status || 'new', last: l.last_contacted_at, next: l.next_followup, notes: l.notes }); });
+    hunt.leads.forEach(function (l) { out.push({ kind: 'lead', id: l.id, name: l.name, email: l.email, phone: l.phone, lang: l.lang || 'fr', topic: BOOKS[l.book_slug] || '', source: 'Livre gratuit' + (srcLabel(l.source) ? ' · via ' + srcLabel(l.source) : ''), origin: srcLabel(l.source), consent: l.consent !== false, status: l.status || 'new', last: l.last_contacted_at, next: l.next_followup, notes: l.notes }); });
     hunt.prospects.forEach(function (p) { out.push({ kind: 'prospect', id: p.id, name: p.name, email: p.email, phone: p.phone, lang: p.lang || 'fr', topic: p.interest || '', source: p.source || 'Ajouté à la main', consent: !!p.consent, status: p.status || 'new', last: p.last_contacted_at, next: p.next_followup, notes: p.notes }); });
     return out;
   }
@@ -473,6 +475,10 @@ a.l{color:#14806B;font-weight:700;text-decoration:none}
     var cnt = { new: 0, contacted: 0, interested: 0, bought: 0, not_interested: 0 }, t0 = today(), done = 0, due = 0;
     hlist.forEach(function (x) { cnt[x.status] = (cnt[x.status] || 0) + 1; if (dayOf(x.last) === t0) done++; if (x.next && x.next <= t0 && x.status !== 'bought' && x.status !== 'not_interested') due++; });
     $('hkpis').innerHTML = [['Personnes', hlist.length], ['À contacter', cnt.new], ['Intéressées', cnt.interested], ['Ont acheté', cnt.bought], ['À relancer aujourd’hui', due]].map(function (x) { return '<div class="kpi"><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join('');
+    var oc = {}; hlist.forEach(function (x) { if (x.kind === 'lead' && x.origin) oc[x.origin] = (oc[x.origin] || 0) + 1; });
+    var ok = Object.keys(oc).sort(function (a, b) { return oc[b] - oc[a]; });
+    var hs = $('hsrc'); if (!hs) { hs = document.createElement('div'); hs.id = 'hsrc'; hs.className = 'sub'; $('hkpis').parentNode.insertBefore(hs, $('hkpis').nextSibling); }
+    hs.textContent = ok.length ? 'D’où viennent les contacts (depuis le suivi de l’origine) : ' + ok.map(function (k) { return k + ' ' + oc[k]; }).join(' · ') : 'D’où viennent les contacts : l’origine sera notée pour les prochains contacts.';
     $('hbadge').textContent = cnt.new + due; $('hbadge').style.display = (cnt.new + due) ? 'inline-block' : 'none';
     $('hgoaltxt').textContent = done + ' personne(s) contactée(s) aujourd’hui sur ' + GOAL + ' visées.' + (done >= GOAL ? ' Objectif atteint, bravo !' : '');
     $('hgoalbar').style.width = Math.min(100, done / GOAL * 100) + '%';
