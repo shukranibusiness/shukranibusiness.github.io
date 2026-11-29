@@ -75,6 +75,16 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .form label{font-size:.78rem;font-weight:700;color:var(--mut);display:block;margin-bottom:4px}
 .ok{color:#14806B;font-weight:700;font-size:.9rem;margin-top:8px;min-height:1.2em}
 a.l{color:#14806B;font-weight:700;text-decoration:none}
+.person{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:#fff}
+.person h4{margin:0 0 2px;font:700 1rem Manrope,sans-serif}
+.person .meta{color:var(--mut);font-size:.8rem;margin-bottom:8px}
+.person .acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.btn.wa{background:#25D366;color:#fff}.btn.mail{background:#fff;border:1.5px solid var(--line);font-weight:700}
+.st{padding:6px 10px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
+.noteinp{width:100%;margin-top:8px;padding:8px 10px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:.86rem}
+.goal{height:10px;border-radius:6px;background:#EEE9DC;overflow:hidden;margin:6px 0 2px}.goal i{display:block;height:100%;background:var(--teal)}
+.tag{display:inline-block;font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:100px;background:#EEE9DC;color:var(--navy);margin-left:6px}
+.tag.new{background:#FFF1D6}.tag.contacted{background:#E3EEFF}.tag.interested{background:#E6F6F1}.tag.bought{background:#D4F3E4}.tag.not_interested{background:#EEE}
 </style>
 </head>
 <body>
@@ -107,6 +117,7 @@ a.l{color:#14806B;font-weight:700;text-decoration:none}
     <div class="wrap"><nav class="tabs" role="tablist">
       <button class="tab on" data-tab="over">Aperçu</button>
       <button class="tab" data-tab="leads">Contacts</button>
+      <button class="tab" data-tab="hunt">Chasse <span class="pill" id="hbadge" style="display:none">0</span></button>
       <button class="tab" data-tab="reviews">Avis <span class="pill" id="rbadge" style="display:none">0</span></button>
       <button class="tab" data-tab="sales">Ventes</button>
       <button class="tab" data-tab="set">Réglages</button>
@@ -146,6 +157,47 @@ a.l{color:#14806B;font-weight:700;text-decoration:none}
         </div>
         <div class="sc"><table id="ltable"><thead><tr><th>Date</th><th>Nom</th><th>E-mail</th><th>Téléphone</th><th>Livre</th><th>Langue</th><th></th></tr></thead><tbody></tbody></table></div>
         <div class="ok" id="lmsg"></div>
+      </div>
+    </section>
+
+    <!-- CHASSE -->
+    <section id="t-hunt" class="hide">
+      <div class="note"><b>Contacte seulement</b> les personnes qui ont accepté de recevoir tes messages (case cochée sur le site) ou que tu connais. Un message à la fois, jamais d'envoi en masse : WhatsApp bloque les numéros qui le font.</div>
+      <div class="kpis" id="hkpis"></div>
+      <div class="card">
+        <h3>Objectif du jour</h3>
+        <p class="sub" id="hgoaltxt"></p>
+        <div class="goal"><i id="hgoalbar" style="width:0"></i></div>
+        <p class="sub" style="margin:6px 0 0">Un clic sur WhatsApp ou E-mail te marque la personne comme « contactée ».</p>
+      </div>
+      <div class="card">
+        <div class="toolbar">
+          <input class="in" id="hq" type="search" placeholder="Rechercher un nom…">
+          <select class="in" id="hstatus"><option value="">Tous les états</option><option value="new">À contacter</option><option value="contacted">Contactés</option><option value="interested">Intéressés</option><option value="bought">Ont acheté</option><option value="not_interested">Pas intéressés</option></select>
+          <select class="in" id="htpl"></select>
+        </div>
+        <div class="toolbar">
+          <button class="btn sm" id="hadd">+ Ajouter une personne</button>
+          <button class="btn ghost sm" id="hedit">Modifier les messages</button>
+        </div>
+        <form class="form hide" id="hform" style="margin-bottom:14px">
+          <div><label for="h-name">Prénom et nom</label><input class="in" id="h-name" maxlength="80" required></div>
+          <div><label for="h-phone">WhatsApp / téléphone</label><input class="in" id="h-phone" maxlength="30" inputmode="tel" placeholder="+243…"></div>
+          <div><label for="h-email">E-mail</label><input class="in" id="h-email" maxlength="200" inputmode="email"></div>
+          <div><label for="h-lang">Langue</label><select class="in" id="h-lang" style="width:100%"><option value="fr">Français</option><option value="en">Anglais</option><option value="pt">Portugais</option></select></div>
+          <div><label for="h-int">Intéressé par</label><input class="in" id="h-int" maxlength="80" placeholder="ex. Pack Complet"></div>
+          <div><label for="h-src">Où l'as-tu connu ?</label><input class="in" id="h-src" maxlength="80" placeholder="ex. Facebook, église, collègue"></div>
+          <div style="grid-column:1/-1"><label style="display:flex;gap:8px;align-items:flex-start;font-weight:600"><input type="checkbox" id="h-consent" style="margin-top:3px"> Cette personne a accepté de recevoir mes messages.</label></div>
+          <div><button class="btn" style="width:100%">Enregistrer</button></div>
+        </form>
+        <div class="ok" id="hmsg"></div>
+        <div id="htplbox" class="hide" style="margin-bottom:14px;border:1px dashed var(--line);border-radius:14px;padding:14px">
+          <p class="sub" style="margin:0 0 8px">Mots magiques : <b>{prenom}</b> · <b>{livre}</b> · <b>{boutique}</b> · <b>{ami}</b> · <b>{avis}</b>. Les messages sont enregistrés sur cet appareil.</p>
+          <div class="toolbar"><select class="in" id="htplsel" style="flex:1 1 140px"></select><select class="in" id="htpllang"><option value="fr">Français</option><option value="en">English</option><option value="pt">Português</option></select></div>
+          <textarea class="in" id="htplta" rows="6"></textarea>
+          <div class="toolbar" style="margin-top:8px"><button class="btn sm" id="htplsave">Enregistrer ce message</button><button class="btn ghost sm" id="htplreset">Remettre le message d'origine</button></div>
+        </div>
+        <div id="hlist"></div>
       </div>
     </section>
 
@@ -210,7 +262,7 @@ a.l{color:#14806B;font-weight:700;text-decoration:none}
   var PAGES = { '/': 'Accueil', '/boutique/': 'Boutique', '/gratuits/': 'Livres gratuits', '/confidentialite/': 'Confidentialité' };
   var LANGS = { fr: 'Français', en: 'Anglais', pt: 'Portugais', '?': 'Inconnue' };
   var $ = function (id) { return document.getElementById(id); };
-  var code = '', stats = null, leads = [], sales = [], revs = [];
+  var code = '', stats = null, leads = [], sales = [], revs = [], hunt = { leads: [], prospects: [] };
 
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function num(n) { return Number(n || 0).toLocaleString('fr-FR'); }
@@ -247,16 +299,16 @@ a.l{color:#14806B;font-weight:700;text-decoration:none}
   document.querySelectorAll('.tab').forEach(function (t) {
     t.onclick = function () {
       document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === t); });
-      ['over', 'leads', 'reviews', 'sales', 'set'].forEach(function (k) { $('t-' + k).classList.toggle('hide', k !== t.dataset.tab); });
+      ['over', 'leads', 'hunt', 'reviews', 'sales', 'set'].forEach(function (k) { $('t-' + k).classList.toggle('hide', k !== t.dataset.tab); });
     };
   });
   $('refresh').onclick = load; $('days').onchange = load;
 
   async function load() {
     try {
-      var r = await Promise.all([call({ action: 'stats', days: +$('days').value }), call({ action: 'leads' }), call({ action: 'sales_list' }), call({ action: 'reviews_list' })]);
-      stats = r[0].stats; leads = r[1].leads; sales = r[2].sales; revs = r[3].reviews;
-      renderOver(); renderLeads(); renderSales(); renderReviews();
+      var r = await Promise.all([call({ action: 'stats', days: +$('days').value }), call({ action: 'leads' }), call({ action: 'sales_list' }), call({ action: 'reviews_list' }), call({ action: 'chasse_list' })]);
+      stats = r[0].stats; leads = r[1].leads; sales = r[2].sales; revs = r[3].reviews; hunt = { leads: r[4].leads, prospects: r[4].prospects };
+      renderOver(); renderLeads(); renderSales(); renderReviews(); renderHunt();
     } catch (e) { if (e.message !== 'auth' && e.message !== 'locked') alert('Impossible de charger les données. Réessayez.'); }
   }
 
@@ -359,6 +411,127 @@ a.l{color:#14806B;font-weight:700;text-decoration:none}
     var m = Array.from(new Set(filtered().map(function (l) { return l.email; }))).join(', ');
     try { await navigator.clipboard.writeText(m); $('lmsg').textContent = 'E-mails copiés.'; } catch (e) { $('lmsg').textContent = 'Copie impossible : utilisez le téléchargement CSV.'; }
   };
+
+  /* ---------- chasse aux commandes ---------- */
+  var SITE = 'https://shukranibusiness.shop';
+  var STAT = { new: 'À contacter', contacted: 'Contacté', interested: 'Intéressé', bought: 'A acheté', not_interested: 'Pas intéressé' };
+  var TPL_NAMES = { offre: 'Offre : découvrir les livres', promo: 'Promotion', invite: 'Inviter un ami', relance: 'Relance', avis: 'Demander un avis' };
+  var TPL = {
+    offre: { fr: "Bonjour {prenom} 👋\nMerci d'avoir téléchargé « {livre} ». Si le livre t'a plu, découvre aussi nos autres guides (paiement par Mobile Money) : {boutique}\nUne question ? Réponds-moi ici.\nDeograce — Shukrani Business",
+             en: "Hello {prenom} 👋\nThank you for downloading “{livre}”. If you liked it, discover our other guides (Mobile Money payment): {boutique}\nAny question? Just reply here.\nDeograce — Shukrani Business",
+             pt: "Olá {prenom} 👋\nObrigado por descarregar «{livre}». Se gostou, descubra também os nossos outros guias (pagamento por Mobile Money): {boutique}\nAlguma dúvida? Responda aqui.\nDeograce — Shukrani Business" },
+    promo: { fr: "Bonjour {prenom} 👋\nUne nouvelle offre est disponible sur Shukrani Business : {boutique}",
+             en: "Hello {prenom} 👋\nA new offer is available on Shukrani Business: {boutique}",
+             pt: "Olá {prenom} 👋\nHá uma nova oferta na Shukrani Business: {boutique}" },
+    invite: { fr: "Bonjour {prenom} 👋\nSi tu connais quelqu'un que ces sujets intéressent (argent, temps, business, confiance en soi), envoie-lui ce lien pour recevoir un livre gratuit : {ami}\nMerci de partager 🙏",
+              en: "Hello {prenom} 👋\nIf you know someone who is interested in these topics (money, time, business, confidence), send them this link to get a free book: {ami}\nThank you for sharing 🙏",
+              pt: "Olá {prenom} 👋\nSe conhece alguém interessado nestes temas (dinheiro, tempo, negócio, confiança), envie-lhe este link para receber um livro gratuito: {ami}\nObrigado por partilhar 🙏" },
+    relance: { fr: "Bonjour {prenom}, je reviens vers toi. As-tu pu lire « {livre} » ? Dis-moi ce que tu en as pensé. Pour aller plus loin : {boutique}",
+               en: "Hello {prenom}, I'm following up. Have you been able to read “{livre}”? Tell me what you thought. To go further: {boutique}",
+               pt: "Olá {prenom}, volto a contactá-lo. Conseguiu ler «{livre}»? Diga-me o que achou. Para ir mais longe: {boutique}" },
+    avis: { fr: "Merci {prenom} ! Si « {livre} » t'a aidé, ton avis aiderait d'autres personnes à se décider : {avis}",
+            en: "Thank you {prenom}! If “{livre}” helped you, your review would help others decide: {avis}",
+            pt: "Obrigado {prenom}! Se «{livre}» o ajudou, a sua opinião ajudaria outras pessoas: {avis}" }
+  };
+  var DEFAULT_BOOK = { fr: 'notre livre gratuit', en: 'our free book', pt: 'o nosso livro gratuito' };
+  var GOAL = 10;
+  function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+  function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  function tplText(id, lang) { return lsGet('sb_tpl_' + id + '_' + lang) || TPL[id][lang] || TPL[id].fr; }
+  function waNumber(ph) {
+    if (!ph) return '';
+    var raw = String(ph).trim(), d = raw.replace(/\D/g, '');
+    if (!d) return '';
+    if (raw.charAt(0) === '+') return d;
+    if (d.indexOf('00') === 0) return d.slice(2);
+    if (d.charAt(0) === '0') return '243' + d.slice(1);
+    return d;
+  }
+  function people() {
+    var out = [];
+    hunt.leads.forEach(function (l) { out.push({ kind: 'lead', id: l.id, name: l.name, email: l.email, phone: l.phone, lang: l.lang || 'fr', topic: BOOKS[l.book_slug] || '', source: 'Livre gratuit', consent: l.consent !== false, status: l.status || 'new', last: l.last_contacted_at, next: l.next_followup, notes: l.notes }); });
+    hunt.prospects.forEach(function (p) { out.push({ kind: 'prospect', id: p.id, name: p.name, email: p.email, phone: p.phone, lang: p.lang || 'fr', topic: p.interest || '', source: p.source || 'Ajouté à la main', consent: !!p.consent, status: p.status || 'new', last: p.last_contacted_at, next: p.next_followup, notes: p.notes }); });
+    return out;
+  }
+  function today() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Kinshasa' }); }
+  function dayOf(iso) { return iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Africa/Kinshasa' }) : ''; }
+  function buildMsg(pe, tplId, channel) {
+    var first = String(pe.name || '').trim().split(/\s+/)[0] || '';
+    var chan = channel === 'email' ? 'email' : 'whatsapp';
+    var map = { prenom: first, livre: pe.topic || DEFAULT_BOOK[pe.lang] || DEFAULT_BOOK.fr,
+      boutique: SITE + '/boutique/?utm_source=' + chan, ami: SITE + '/gratuits/?utm_source=ami', avis: SITE + '/boutique/?utm_source=' + chan + '#avis' };
+    return tplText(tplId, pe.lang).replace(/\{(prenom|livre|boutique|ami|avis)\}/g, function (m, k) { return map[k]; });
+  }
+  var hlist = [];
+  function renderHunt() {
+    hlist = people();
+    var sel = $('htpl'); if (!sel.options.length) {
+      Object.keys(TPL_NAMES).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = 'Message : ' + TPL_NAMES[k]; sel.appendChild(o); });
+      var s2 = $('htplsel'); Object.keys(TPL_NAMES).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = TPL_NAMES[k]; s2.appendChild(o); });
+      loadTplEditor();
+    }
+    var cnt = { new: 0, contacted: 0, interested: 0, bought: 0, not_interested: 0 }, t0 = today(), done = 0, due = 0;
+    hlist.forEach(function (x) { cnt[x.status] = (cnt[x.status] || 0) + 1; if (dayOf(x.last) === t0) done++; if (x.next && x.next <= t0 && x.status !== 'bought' && x.status !== 'not_interested') due++; });
+    $('hkpis').innerHTML = [['Personnes', hlist.length], ['À contacter', cnt.new], ['Intéressées', cnt.interested], ['Ont acheté', cnt.bought], ['À relancer aujourd’hui', due]].map(function (x) { return '<div class="kpi"><small>' + x[0] + '</small><b>' + x[1] + '</b></div>'; }).join('');
+    $('hbadge').textContent = cnt.new + due; $('hbadge').style.display = (cnt.new + due) ? 'inline-block' : 'none';
+    $('hgoaltxt').textContent = done + ' personne(s) contactée(s) aujourd’hui sur ' + GOAL + ' visées.' + (done >= GOAL ? ' Objectif atteint, bravo !' : '');
+    $('hgoalbar').style.width = Math.min(100, done / GOAL * 100) + '%';
+    var q = $('hq').value.trim().toLowerCase(), st = $('hstatus').value, tpl = $('htpl').value || 'offre';
+    var rows = hlist.filter(function (x) { return (!st || x.status === st) && (!q || String(x.name).toLowerCase().indexOf(q) >= 0); });
+    rows.sort(function (a, b) { var o = { new: 0, interested: 1, contacted: 2, bought: 3, not_interested: 4 }; return (o[a.status] - o[b.status]) || 0; });
+    $('hlist').innerHTML = rows.length ? rows.map(function (x) {
+      var i = hlist.indexOf(x), wa = waNumber(x.phone), canContact = x.consent;
+      var last = x.last ? 'Dernier contact : ' + dfull(x.last) : 'Jamais contacté';
+      var btns = '';
+      if (canContact && wa) btns += '<a class="btn wa sm" target="_blank" rel="noopener" data-i="' + i + '" data-ch="wa" href="https://wa.me/' + esc(wa) + '?text=' + encodeURIComponent(buildMsg(x, tpl, 'wa')) + '">WhatsApp</a>';
+      if (canContact && x.email) btns += '<a class="btn mail sm" target="_blank" rel="noopener" data-i="' + i + '" data-ch="mail" href="mailto:' + esc(x.email) + '?subject=' + encodeURIComponent('Shukrani Business') + '&body=' + encodeURIComponent(buildMsg(x, tpl, 'email')) + '">E-mail</a>';
+      if (!canContact) btns += '<span class="sub" style="margin:0">Pas de consentement : ne pas contacter.</span>';
+      else if (!wa && !x.email) btns += '<span class="sub" style="margin:0">Aucun contact direct.</span>';
+      var opts = Object.keys(STAT).map(function (k) { return '<option value="' + k + '"' + (k === x.status ? ' selected' : '') + '>' + STAT[k] + '</option>'; }).join('');
+      return '<div class="person"><h4>' + esc(x.name) + '<span class="tag ' + esc(x.status) + '">' + esc(STAT[x.status] || '') + '</span></h4>' +
+        '<div class="meta">' + esc(x.source) + (x.topic ? ' · ' + esc(x.topic) : '') + ' · ' + esc((x.lang || '').toUpperCase()) + ' · ' + esc(last) + '</div>' +
+        '<div class="acts">' + btns + '<select class="st" data-i="' + i + '" data-f="status">' + opts + '</select>' +
+        '<label class="sub" style="margin:0;display:flex;align-items:center;gap:6px">Relancer le <input class="st" type="date" data-i="' + i + '" data-f="next" value="' + esc(x.next || '') + '"></label>' +
+        (x.kind === 'prospect' ? '<button class="btn red sm" data-i="' + i + '" data-f="del">Supprimer</button>' : '') + '</div>' +
+        '<input class="noteinp" data-i="' + i + '" data-f="notes" maxlength="500" placeholder="Note (ce qu’il/elle a répondu, ce qu’il/elle veut…)" value="' + esc(x.notes || '') + '"></div>';
+    }).join('') : '<div class="empty">Personne ici pour l’instant.</div>';
+  }
+  async function huntPatch(x, body) {
+    try { await call(Object.assign({ action: 'chasse_update', kind: x.kind, id: x.id }, body)); await load(); }
+    catch (e) { if (e.message !== 'auth' && e.message !== 'locked') $('hmsg').textContent = 'Enregistrement impossible. Réessaie.'; }
+  }
+  $('hlist').addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[data-ch]'); if (a) {
+      var x = hlist[+a.getAttribute('data-i')]; if (!x) return;
+      var body = { mark_contacted: true }; if (x.status === 'new') body.status = 'contacted';
+      setTimeout(function () { huntPatch(x, body); }, 600); return;
+    }
+    var b = e.target.closest && e.target.closest('button[data-f=del]'); if (b) {
+      var p = hlist[+b.getAttribute('data-i')]; if (!p || !confirm('Supprimer cette personne de la liste ?')) return;
+      call({ action: 'prospect_delete', id: p.id }).then(load).catch(function () { $('hmsg').textContent = 'Suppression impossible.'; });
+    }
+  });
+  $('hlist').addEventListener('change', function (e) {
+    var t = e.target, f = t.getAttribute && t.getAttribute('data-f'); if (!f) return;
+    var x = hlist[+t.getAttribute('data-i')]; if (!x) return;
+    if (f === 'status') huntPatch(x, { status: t.value });
+    else if (f === 'next') huntPatch(x, { next_followup: t.value || null });
+    else if (f === 'notes') huntPatch(x, { notes: t.value.trim() });
+  });
+  ['hq', 'hstatus', 'htpl'].forEach(function (id) { $(id).addEventListener('input', renderHunt); $(id).addEventListener('change', renderHunt); });
+  $('hadd').onclick = function () { $('hform').classList.toggle('hide'); };
+  $('hedit').onclick = function () { $('htplbox').classList.toggle('hide'); };
+  $('hform').addEventListener('submit', async function (e) {
+    e.preventDefault(); $('hmsg').textContent = '';
+    try {
+      await call({ action: 'prospect_add', name: $('h-name').value, phone: $('h-phone').value, email: $('h-email').value, lang: $('h-lang').value, interest: $('h-int').value, source: $('h-src').value, consent: $('h-consent').checked });
+      $('hform').reset(); $('hform').classList.add('hide'); $('hmsg').textContent = 'Personne ajoutée.'; await load();
+    } catch (x) { if (x.message !== 'auth' && x.message !== 'locked') $('hmsg').textContent = 'Impossible : indique un nom, un numéro ou un e-mail valide, et coche l’accord.'; }
+  });
+  function loadTplEditor() { $('htplta').value = tplText($('htplsel').value, $('htpllang').value); }
+  $('htplsel').onchange = $('htpllang').onchange = loadTplEditor;
+  $('htplsave').onclick = function () { lsSet('sb_tpl_' + $('htplsel').value + '_' + $('htpllang').value, $('htplta').value); $('hmsg').textContent = 'Message enregistré sur cet appareil.'; renderHunt(); };
+  $('htplreset').onclick = function () { lsSet('sb_tpl_' + $('htplsel').value + '_' + $('htpllang').value, null); loadTplEditor(); $('hmsg').textContent = 'Message d’origine rétabli.'; renderHunt(); };
 
   /* ---------- avis ---------- */
   function stars(n) { return n ? '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n) : '—'; }
