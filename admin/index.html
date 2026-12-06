@@ -437,6 +437,7 @@ a.l{color:#14806B;font-weight:700;text-decoration:none}
   var GOAL = 10;
   function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function lsSet(k, v) { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} }
+  ['fr', 'en', 'pt'].forEach(function (l) { var v = lsGet('sb_tpl_avis_' + l); if (v && /^(Merci|Thank you|Obrigado) \{prenom\}/.test(v)) lsSet('sb_tpl_avis_' + l, null); });
   function tplText(id, lang) { return lsGet('sb_tpl_' + id + '_' + lang) || TPL[id][lang] || TPL[id].fr; }
   function waNumber(ph) {
     if (!ph) return '';
@@ -469,7 +470,9 @@ a.l{color:#14806B;font-weight:700;text-decoration:none}
     hlist = people();
     var sel = $('htpl'); if (!sel.options.length) {
       Object.keys(TPL_NAMES).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = 'Message : ' + TPL_NAMES[k]; sel.appendChild(o); });
+      sel.value = 'avis';
       var s2 = $('htplsel'); Object.keys(TPL_NAMES).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = TPL_NAMES[k]; s2.appendChild(o); });
+      s2.value = 'avis';
       loadTplEditor();
     }
     var cnt = { new: 0, contacted: 0, interested: 0, bought: 0, not_interested: 0 }, t0 = today(), done = 0, due = 0;
