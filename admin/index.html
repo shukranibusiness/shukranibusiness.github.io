@@ -429,9 +429,9 @@ a.l{color:#14806B;font-weight:700;text-decoration:none}
     relance: { fr: "Bonjour {prenom}, je reviens vers toi. As-tu pu lire « {livre} » ? Dis-moi ce que tu en as pensé. Pour aller plus loin : {boutique}",
                en: "Hello {prenom}, I'm following up. Have you been able to read “{livre}”? Tell me what you thought. To go further: {boutique}",
                pt: "Olá {prenom}, volto a contactá-lo. Conseguiu ler «{livre}»? Diga-me o que achou. Para ir mais longe: {boutique}" },
-    avis: { fr: "Merci {prenom} ! Si « {livre} » t'a aidé, ton avis aiderait d'autres personnes à se décider : {avis}",
-            en: "Thank you {prenom}! If “{livre}” helped you, your review would help others decide: {avis}",
-            pt: "Obrigado {prenom}! Se «{livre}» o ajudou, a sua opinião ajudaria outras pessoas: {avis}" }
+    avis: { fr: "Bonjour {prenom} 👋, c'est Deograce de Shukrani Business.\nTu as téléchargé notre livre gratuit « {livre} ». As-tu pu le lire ? Qu'en as-tu pensé ?\nMême un mot me suffit, ton avis m'aide beaucoup 🙏\nSi tu veux, tu peux aussi le laisser ici : {avis}",
+            en: "Hello {prenom} 👋, this is Deograce from Shukrani Business.\nYou downloaded our free book “{livre}”. Have you been able to read it? What did you think?\nEven one word helps me a lot 🙏\nIf you like, you can also leave it here: {avis}",
+            pt: "Olá {prenom} 👋, é o Deograce da Shukrani Business.\nDescarregou o nosso livro gratuito «{livre}». Conseguiu lê-lo? O que achou?\nUma palavra já me ajuda muito 🙏\nSe quiser, também pode deixá-la aqui: {avis}" }
   };
   var DEFAULT_BOOK = { fr: 'notre livre gratuit', en: 'our free book', pt: 'o nosso livro gratuito' };
   var GOAL = 10;
@@ -458,7 +458,7 @@ a.l{color:#14806B;font-weight:700;text-decoration:none}
   function today() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Kinshasa' }); }
   function dayOf(iso) { return iso ? new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Africa/Kinshasa' }) : ''; }
   function buildMsg(pe, tplId, channel) {
-    var first = String(pe.name || '').trim().split(/\s+/)[0] || '';
+    var first = (String(pe.name || '').trim().split(/\s+/)[0] || '').toLowerCase().replace(/(^|[-'’])(\S)/g, function (m, a, c) { return a + c.toUpperCase(); });
     var chan = channel === 'email' ? 'email' : 'whatsapp';
     var map = { prenom: first, livre: pe.topic || DEFAULT_BOOK[pe.lang] || DEFAULT_BOOK.fr,
       boutique: SITE + '/boutique/?utm_source=' + chan, ami: SITE + '/gratuits/?utm_source=ami', avis: SITE + '/boutique/?utm_source=' + chan + '#avis' };
